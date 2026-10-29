@@ -11,6 +11,7 @@ from ui.visualizers.cava import (
 )
 
 from ui.visualizers.circular import CircularVisualizer
+from ui.visualizers.big_lyrics import render as render_big_lyrics
 
 
 _cava_backend = None
@@ -110,7 +111,17 @@ def _build_frame(
     # LAYOUT
     # ---------------------------------------------------------
 
-    if visualizer_mode == "circle":
+    if visualizer_mode == "big":
+        _build_big_lyrics_layout(
+            frame,
+            current_time,
+            parsed_lyrics,
+            current_index,
+            width,
+            height
+        )
+
+    elif visualizer_mode == "circle":
         _build_circular_layout(
             frame,
             current_time,
@@ -132,6 +143,51 @@ def _build_frame(
 
     return frame
 
+# =============================================================
+# BIG LYRICS LAYOUT
+# =============================================================
+
+def _build_big_lyrics_layout(
+    frame,
+    current_time,
+    parsed_lyrics,
+    current_index,
+    width,
+    height
+):
+    """Muestra únicamente la letra actual en bloques gigantes."""
+
+    available_height = height - 2
+
+    if available_height <= 0:
+        return
+
+    if not parsed_lyrics:
+        lyric = "NO LYRICS FOUND"
+
+    else:
+        current_index = max(
+            0,
+            min(current_index, len(parsed_lyrics) - 1)
+        )
+
+        lyric = parsed_lyrics[current_index][1]
+
+        lyric = _animate_current_lyric(
+            current_time,
+            parsed_lyrics,
+            current_index,
+            lyric
+        )
+
+    lines = render_big_lyrics(
+        lyric,
+        width,
+        available_height
+    )
+
+    for index, line in enumerate(lines):
+        frame[index + 2] = line
 
 # =============================================================
 # CAVA LAYOUT
@@ -550,6 +606,25 @@ def _build_lyrics(
                 )
             )
 
+    
+    # Añadir símbolos debajo de las letras, sin otro cursor.
+    #if current_index + 1 < len(parsed_lyrics):
+    #    next_timestamp = parsed_lyrics[current_index + 1][0]
+    #    remaining_time = next_timestamp - current_time
+    #    elapsed = current_time - parsed_lyrics[current_index][0]
+
+    #    if remaining_time > 2.0 and elapsed > 0:
+    #        music_patterns = ["♪♫♪", "♫♪♫", "♪♫♪♫"]
+    #        pattern_index = int(current_time * 2) % len(music_patterns)
+    #        pattern = music_patterns[pattern_index]
+
+    #        visible_characters = int(current_time * 4) % (len(pattern) + 1)
+    #        visible_pattern = pattern[:visible_characters]
+
+    #        lines.append(
+    #            _center_line(visible_pattern, width)
+    #        )
+
     return _center_vertical(
         lines,
         height
@@ -624,9 +699,14 @@ def _animate_current_lyric(
         )
     )
 
-    return lyric[
+    visible_lyric = lyric[
         :visible_characters
     ]
+
+    #cursor de bloque.
+    cursor = "█" if int(current_time * 2) % 2 == 0 else ""
+
+    return visible_lyric + cursor
 
 
 # =============================================================
