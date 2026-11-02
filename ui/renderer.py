@@ -153,10 +153,8 @@ def _build_big_lyrics_layout(
     parsed_lyrics,
     current_index,
     width,
-    height
+    height,
 ):
-    """Muestra únicamente la letra actual en bloques gigantes."""
-
     available_height = height - 2
 
     if available_height <= 0:
@@ -164,30 +162,37 @@ def _build_big_lyrics_layout(
 
     if not parsed_lyrics:
         lyric = "NO LYRICS FOUND"
-
+        lines = render_big_lyrics(
+            lyric,
+            width,
+            available_height,
+        )
     else:
         current_index = max(
             0,
-            min(current_index, len(parsed_lyrics) - 1)
+            min(current_index, len(parsed_lyrics) - 1),
         )
 
         lyric = parsed_lyrics[current_index][1]
 
-        lyric = _animate_current_lyric(
+        visible_characters, cursor_visible = _get_lyric_animation_state(
             current_time,
             parsed_lyrics,
             current_index,
-            lyric
+            lyric,
         )
 
-    lines = render_big_lyrics(
-        lyric,
-        width,
-        available_height
-    )
+        lines = render_big_lyrics(
+            lyric,
+            width,
+            available_height,
+            visible_characters=visible_characters,
+            cursor_visible=cursor_visible,
+        )
 
     for index, line in enumerate(lines):
         frame[index + 2] = line
+
 
 # =============================================================
 # CAVA LAYOUT
@@ -707,6 +712,37 @@ def _animate_current_lyric(
     cursor = "█" if int(current_time * 2) % 2 == 0 else ""
 
     return visible_lyric + cursor
+
+
+def _get_lyric_animation_state(
+    current_time,
+    parsed_lyrics,
+    current_index,
+    lyric,
+):
+    timestamp = parsed_lyrics[current_index][0]
+    elapsed = max(0, current_time - timestamp)
+
+    if current_index + 1 < len(parsed_lyrics):
+        next_timestamp = parsed_lyrics[current_index + 1][0]
+    else:
+        next_timestamp = timestamp + 5
+
+    line_duration = next_timestamp - timestamp
+
+    if line_duration <= 0:
+        line_duration = 1
+
+    characters_per_second = len(lyric) / line_duration
+    characters_per_second = max(8, min(22, characters_per_second))
+
+    visible_characters = int(elapsed * characters_per_second)
+    visible_characters = max(0, min(visible_characters, len(lyric)))
+
+    cursor_visible = int(current_time * 2) % 2 == 0
+
+    return visible_characters, cursor_visible
+
 
 
 # =============================================================
