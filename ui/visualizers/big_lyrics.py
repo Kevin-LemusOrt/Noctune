@@ -1,7 +1,6 @@
 import textwrap
 import unicodedata
 
-
 _BLOCK = "█"
 
 _FONT = {
@@ -100,8 +99,9 @@ def render(text, width, height):
         rows.extend(_draw_line(line))
         rows.append("")
 
-    # Recorta verticalmente si la terminal es demasiado pequeña.
-    rows = rows[:height]
+    # Conserva las filas más recientes cuando el contenido
+    # supera el espacio vertical disponible.
+    rows = rows[-height:]
 
     # Centra el dibujo horizontal y verticalmente.
     centered = [
