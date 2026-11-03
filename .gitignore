@@ -9,3 +9,6 @@ __pycache__/
 .env
 *.log
 .DS_Store
+
+# Alfabetos en desarrollo
+ui/visualizers/Alfabetos/Japones/

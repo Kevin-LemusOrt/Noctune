@@ -1,5 +1,13 @@
-
 import textwrap
+
+UNSUPPORTED_MESSAGE = [
+    "Lamentablemente, este alfabeto todavía",
+    "no está disponible en el modo de bloques.",
+    "",
+    "¡Las sugerencias y contribuciones son",
+    "bienvenidas para incorporar nuevos",
+    "alfabetos a Noctune!",
+]
 
 from ui.visualizers.Alfabetos.registry import (
     get_glyph,
@@ -48,6 +56,21 @@ def render(
     visible_characters=None,
     cursor_visible=True,
 ):
+
+    # Detectar caracteres que no tienen un glifo disponible.
+    if any(
+        get_glyph(char) is None
+        for char in text
+        if not char.isspace()
+    ):
+        return [
+            line[:width].center(width)
+            for line in UNSUPPORTED_MESSAGE[:height]
+        ] + [" " * width] * max(
+            0,
+            height - len(UNSUPPORTED_MESSAGE),
+        )
+    
     """Dibuja el texto en bloques, ajustado al espacio disponible."""
 
     if width <= 0 or height <= 0:

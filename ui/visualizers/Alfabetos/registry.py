@@ -1,4 +1,3 @@
-
 import unicodedata
 
 from .Latino import FONT as LATIN_FONT
