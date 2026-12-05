@@ -29,7 +29,10 @@ from ui.renderer import (
 
 visualizer_mode = "cava"
 
-if "-c" in sys.argv or "--circle" in sys.argv:
+if "-b" in sys.argv or "--big" in sys.argv:
+    visualizer_mode = "big"
+
+elif "-c" in sys.argv or "--circle" in sys.argv:
     visualizer_mode = "circle"
 
 
